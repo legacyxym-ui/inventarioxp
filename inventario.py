@@ -127,4 +127,40 @@ class Inventario:
         clave = self._obtener_clave_existente(nombre)
         del self._productos[clave]
         return True
+
+    def obtener_productos(self) -> list[dict]:
+        """
+        Retorna la lista completa de productos registrados con su stock y estado.
+        """
+        return [
+            {
+                "nombre": datos["nombre"],
+                "cantidad": datos["cantidad"],
+                "estado": self.obtener_estado_producto(datos["nombre"]),
+            }
+            for datos in self._productos.values()
+        ]
+
+    def total_productos(self) -> int:
+        """
+        Retorna la cantidad de productos distintos registrados en el inventario.
+        """
+        return len(self._productos)
+
+    def total_unidades(self) -> int:
+        """
+        Retorna la suma acumulada de existencias disponibles de todos los productos.
+        """
+        return sum(datos["cantidad"] for datos in self._productos.values())
+
+    def total_stock_bajo(self) -> int:
+        """
+        Retorna la cantidad de productos que presentan alerta de stock bajo.
+        """
+        return sum(
+            1
+            for datos in self._productos.values()
+            if self.obtener_estado_producto(datos["nombre"]) == "Stock Bajo"
+        )
+
 

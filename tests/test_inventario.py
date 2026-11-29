@@ -183,4 +183,38 @@ def test_rechazar_eliminar_producto_inexistente():
         inventario.eliminar_producto("NoExiste")
 
 
+def test_calcular_indicadores_inventario():
+    """Verifica el cálculo de total de productos, total de unidades y stock bajo."""
+    inventario = Inventario()
+    assert inventario.total_productos() == 0
+    assert inventario.total_unidades() == 0
+    assert inventario.total_stock_bajo() == 0
+
+    inventario.agregar_producto("Teclado", 10)  # Disponible
+    inventario.agregar_producto("Mouse", 2)     # Stock bajo
+    inventario.agregar_producto("Monitor", 0)   # Agotado
+
+    assert inventario.total_productos() == 3
+    assert inventario.total_unidades() == 12
+    assert inventario.total_stock_bajo() == 1
+
+
+def test_obtener_todos_los_productos():
+    """Verifica que se liste la totalidad de productos con sus detalles."""
+    inventario = Inventario()
+    inventario.agregar_producto("Teclado", 10)
+    inventario.agregar_producto("Mouse", 3)
+
+    productos = inventario.obtener_productos()
+    assert len(productos) == 2
+    nombres = [p["nombre"] for p in productos]
+    assert "Teclado" in nombres
+    assert "Mouse" in nombres
+    for prod in productos:
+        assert "nombre" in prod
+        assert "cantidad" in prod
+        assert "estado" in prod
+
+
+
 
