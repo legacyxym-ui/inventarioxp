@@ -82,3 +82,54 @@ def test_rechazar_operacion_producto_inexistente():
     with pytest.raises(KeyError):
         inventario.registrar_salida("Monitor", 2)
 
+
+def test_registrar_producto_con_cero_unidades():
+    """Verifica que sea válido registrar un producto con stock 0."""
+    inventario = Inventario()
+    inventario.agregar_producto("Cable", 0)
+    assert inventario.obtener_stock("Cable") == 0
+
+
+def test_rechazar_nombre_vacio():
+    """Verifica que no se admitan nombres vacíos o solo con espacios."""
+    inventario = Inventario()
+    with pytest.raises(ValueError):
+        inventario.agregar_producto("", 10)
+    with pytest.raises(ValueError):
+        inventario.agregar_producto("   ", 10)
+
+
+def test_rechazar_producto_duplicado():
+    """Verifica que no se permitan productos repetidos sin importar mayúsculas."""
+    inventario = Inventario()
+    inventario.agregar_producto("Teclado", 10)
+    with pytest.raises(ValueError):
+        inventario.agregar_producto("teclado", 5)
+    with pytest.raises(ValueError):
+        inventario.agregar_producto("TECLADO", 3)
+
+
+def test_rechazar_cantidad_inicial_negativa():
+    """Verifica que no se permita registrar un producto con stock inicial menor a cero."""
+    inventario = Inventario()
+    with pytest.raises(ValueError):
+        inventario.agregar_producto("Mouse", -1)
+
+
+@pytest.mark.parametrize(
+    "stock,estado_esperado",
+    [
+        (0, "Agotado"),
+        (1, "Stock Bajo"),
+        (4, "Stock Bajo"),
+        (5, "Disponible"),
+        (10, "Disponible"),
+    ],
+)
+def test_determinar_estado_producto(stock: int, estado_esperado: str):
+    """Verifica la detección automática del estado de stock (Agotado, Stock Bajo, Disponible)."""
+    inventario = Inventario()
+    inventario.agregar_producto("Item", stock)
+    assert inventario.obtener_estado_producto("Item") == estado_esperado
+
+

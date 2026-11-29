@@ -37,9 +37,21 @@ class Inventario:
 
     def agregar_producto(self, nombre: str, cantidad_inicial: int) -> None:
         """
-        Registra un nuevo producto en el inventario.
+        Registra un nuevo producto en el inventario con sus validaciones correspondientes.
         """
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ValueError("El nombre del producto no puede estar vacío.")
+
+        if not isinstance(cantidad_inicial, int) or isinstance(cantidad_inicial, bool):
+            raise TypeError("La cantidad inicial debe ser un número entero.")
+
+        if cantidad_inicial < 0:
+            raise ValueError("La cantidad inicial no puede ser negativa.")
+
         clave = self._normalizar_clave(nombre)
+        if clave in self._productos:
+            raise ValueError(f"El producto '{nombre.strip()}' ya existe en el inventario.")
+
         self._productos[clave] = {
             "nombre": nombre.strip(),
             "cantidad": cantidad_inicial,
@@ -53,6 +65,20 @@ class Inventario:
         if clave in self._productos:
             return self._productos[clave]["cantidad"]
         return 0
+
+    def obtener_estado_producto(self, nombre: str) -> str:
+        """
+        Determina el estado del producto según su stock:
+        - 0 unidades: 'Agotado'
+        - 1 a 4 unidades: 'Stock Bajo'
+        - 5 o más unidades: 'Disponible'
+        """
+        stock = self.obtener_stock(nombre)
+        if stock == 0:
+            return "Agotado"
+        if stock < 5:
+            return "Stock Bajo"
+        return "Disponible"
 
     def registrar_entrada(self, nombre: str, cantidad: int) -> None:
         """
