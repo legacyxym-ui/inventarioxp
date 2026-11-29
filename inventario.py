@@ -11,11 +11,35 @@ class Inventario:
     def __init__(self) -> None:
         self._productos: dict[str, dict] = {}
 
+    def _normalizar_clave(self, nombre: str) -> str:
+        """
+        Normaliza el nombre del producto eliminando espacios y convirtiendo a minúsculas.
+        """
+        return nombre.strip().lower()
+
+    def _validar_cantidad_positiva(self, cantidad: int, nombre_operacion: str = "movimiento") -> None:
+        """
+        Centraliza la validación de cantidades enteras estrictamente positivas.
+        """
+        if not isinstance(cantidad, int) or isinstance(cantidad, bool):
+            raise TypeError(f"La cantidad de {nombre_operacion} debe ser un número entero.")
+        if cantidad <= 0:
+            raise ValueError(f"La cantidad de {nombre_operacion} debe ser un número entero mayor a cero.")
+
+    def _obtener_clave_existente(self, nombre: str) -> str:
+        """
+        Verifica la existencia del producto y retorna la clave normalizada.
+        """
+        clave = self._normalizar_clave(nombre)
+        if clave not in self._productos:
+            raise KeyError(f"El producto '{nombre}' no existe en el inventario.")
+        return clave
+
     def agregar_producto(self, nombre: str, cantidad_inicial: int) -> None:
         """
         Registra un nuevo producto en el inventario.
         """
-        clave = nombre.strip().lower()
+        clave = self._normalizar_clave(nombre)
         self._productos[clave] = {
             "nombre": nombre.strip(),
             "cantidad": cantidad_inicial,
@@ -25,7 +49,30 @@ class Inventario:
         """
         Retorna el stock actual de un producto.
         """
-        clave = nombre.strip().lower()
+        clave = self._normalizar_clave(nombre)
         if clave in self._productos:
             return self._productos[clave]["cantidad"]
-        return 0
+        return 0
+
+    def registrar_entrada(self, nombre: str, cantidad: int) -> None:
+        """
+        Incrementa las existencias de un producto existente.
+        """
+        self._validar_cantidad_positiva(cantidad, "entrada")
+        clave = self._obtener_clave_existente(nombre)
+        self._productos[clave]["cantidad"] += cantidad
+
+    def registrar_salida(self, nombre: str, cantidad: int) -> None:
+        """
+        Descuenta unidades de un producto si hay existencias disponibles.
+        """
+        self._validar_cantidad_positiva(cantidad, "salida")
+        clave = self._obtener_clave_existente(nombre)
+
+        stock_actual = self._productos[clave]["cantidad"]
+        if cantidad > stock_actual:
+            raise ValueError(
+                f"Stock insuficiente para '{nombre}'. Disponible: {stock_actual}, Solicitado: {cantidad}."
+            )
+
+        self._productos[clave]["cantidad"] -= cantidad
