@@ -101,4 +101,30 @@ class Inventario:
                 f"Stock insuficiente para '{nombre}'. Disponible: {stock_actual}, Solicitado: {cantidad}."
             )
 
-        self._productos[clave]["cantidad"] -= cantidad
+        self._productos[clave]["cantidad"] -= cantidad
+
+    def buscar_productos(self, termino: str) -> list[dict]:
+        """
+        Busca productos cuyo nombre contenga el término de búsqueda
+        (búsqueda insensible a mayúsculas y minúsculas).
+        """
+        termino_norm = termino.strip().lower()
+        coincidencias = []
+        for clave, datos in self._productos.items():
+            if termino_norm in clave:
+                coincidencias.append({
+                    "nombre": datos["nombre"],
+                    "cantidad": datos["cantidad"],
+                    "estado": self.obtener_estado_producto(datos["nombre"]),
+                })
+        return coincidencias
+
+    def eliminar_producto(self, nombre: str) -> bool:
+        """
+        Elimina un producto existente del inventario.
+        Lanza KeyError si el producto no existe.
+        """
+        clave = self._obtener_clave_existente(nombre)
+        del self._productos[clave]
+        return True
+

@@ -133,3 +133,54 @@ def test_determinar_estado_producto(stock: int, estado_esperado: str):
     assert inventario.obtener_estado_producto("Item") == estado_esperado
 
 
+def test_buscar_productos_por_nombre():
+    """Verifica que la búsqueda filtre correctamente productos que coincidan parcialmente."""
+    inventario = Inventario()
+    inventario.agregar_producto("Teclado Mecanico", 10)
+    inventario.agregar_producto("Teclado Membrana", 5)
+    inventario.agregar_producto("Mouse Gamer", 8)
+
+    resultados = inventario.buscar_productos("Teclado")
+    nombres = [p["nombre"] for p in resultados]
+    assert len(resultados) == 2
+    assert "Teclado Mecanico" in nombres
+    assert "Teclado Membrana" in nombres
+    assert "Mouse Gamer" not in nombres
+
+
+def test_buscar_productos_case_insensitive():
+    """Verifica que la búsqueda no distinga mayúsculas ni minúsculas."""
+    inventario = Inventario()
+    inventario.agregar_producto("Monitor Curvo", 4)
+
+    resultados = inventario.buscar_productos("monitor")
+    assert len(resultados) == 1
+    assert resultados[0]["nombre"] == "Monitor Curvo"
+
+    resultados_mayus = inventario.buscar_productos("CURVO")
+    assert len(resultados_mayus) == 1
+    assert resultados_mayus[0]["nombre"] == "Monitor Curvo"
+
+
+def test_eliminar_producto_existente():
+    """Verifica la eliminación correcta de un producto del inventario."""
+    inventario = Inventario()
+    inventario.agregar_producto("Webcam", 6)
+    assert inventario.obtener_stock("Webcam") == 6
+
+    resultado = inventario.eliminar_producto("Webcam")
+    assert resultado is True
+    assert inventario.obtener_stock("Webcam") == 0
+
+    with pytest.raises(KeyError):
+        inventario.registrar_entrada("Webcam", 2)
+
+
+def test_rechazar_eliminar_producto_inexistente():
+    """Verifica que intentar eliminar un producto inexistente lance KeyError."""
+    inventario = Inventario()
+    with pytest.raises(KeyError):
+        inventario.eliminar_producto("NoExiste")
+
+
+
