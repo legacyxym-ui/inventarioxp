@@ -14,12 +14,18 @@ class Inventario:
     def agregar_producto(self, nombre: str, cantidad_inicial: int) -> None:
         """
         Registra un nuevo producto en el inventario.
-        (Pendiente de implementación para ciclo TDD)
         """
-        pass
+        clave = nombre.strip().lower()
+        self._productos[clave] = {
+            "nombre": nombre.strip(),
+            "cantidad": cantidad_inicial,
+        }
 
     def obtener_stock(self, nombre: str) -> int:
         """
         Retorna el stock actual de un producto.
         """
+        clave = nombre.strip().lower()
+        if clave in self._productos:
+            return self._productos[clave]["cantidad"]
         return 0
